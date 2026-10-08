@@ -65,7 +65,7 @@ ApplicationWindow {
             Button {
                 anchors.centerIn: parent
                 text: "Sign in"
-                icon.source: "qrc:/icons/log-in.svg"
+                icon.source: "lucide_assets/icons/log-in.svg"
     icon.width: 20
     icon.height: 20
     icon.color: "white"
