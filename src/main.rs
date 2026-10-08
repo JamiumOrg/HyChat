@@ -2,7 +2,7 @@ use qtbridge::QApp;
 
 fn main() {
    qtbridge::include_bytes_qml!(
-    "../third_party/lucide/icons",
+    "lucide_assets/icons",
     "icons"
 );
     QApp::new()
