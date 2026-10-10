@@ -43,6 +43,12 @@ ApplicationWindow {
     hovered.background.border.color: "#414a5c"
     focused.background.border.color: "#5865f2"
 }
+  fonts {
+    system.family: "Inter"
+    button.family: "Inter"
+    label.family: "Inter"
+    textField.family: "Inter"
+}
     }
 
     StackView {
@@ -65,7 +71,8 @@ ApplicationWindow {
                 anchors.top: parent.top;
                 anchors.topMargin: 90;
 
-                text: "Welcome to HyChat!";
+		text: "Welcome to HyChat!";
+		font.family: "Inter";
                 font.pixelSize: 32;
                 font.weight: 700;
                 color: "white";
@@ -76,7 +83,8 @@ ApplicationWindow {
                 anchors.top: welcomeText.bottom;
                 anchors.topMargin: 12;
 
-                text: "Free. Open-Source. Privacy-focused. Ad-free.";
+		text: "Free. Open-Source. Privacy-focused. Ad-free.";
+		font.family: "Inter";
                 font.pixelSize: 16;
                 color: "#aeb6c2";
             }
@@ -168,7 +176,8 @@ ApplicationWindow {
                 }
 
                 Text {
-                    text: "Welcome back to HyChat";
+	            text: "Welcome back to HyChat";
+		    font.family: "Inter";
                     color: "#aeb6c2";
                     font.pixelSize: 16;
 
