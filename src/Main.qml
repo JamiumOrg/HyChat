@@ -96,7 +96,7 @@ ApplicationWindow {
 
                 text: "Sign in";
 
-                icon.source: "lucide_assets/icons/log-in.svg";
+                icon.source: "qrc:/lucide_assets/icons/log-in.svg";
                 icon.width: 20;
                 icon.height: 20;
                 icon.color: "white";
@@ -128,7 +128,7 @@ ApplicationWindow {
 
                 text: "";
 
-                icon.source: "lucide_assets/icons/arrow-left.svg";
+                icon.source: "qrc:/lucide_assets/icons/arrow-left.svg";
                 icon.width: 20;
                 icon.height: 20;
                 icon.color: "#ffffff";
@@ -204,7 +204,7 @@ ApplicationWindow {
                 Button {
                     text: "Sign in";
 
-                    icon.source: "lucide_assets/icons/log-in.svg";
+                    icon.source: "qrc:/lucide_assets/icons/log-in.svg";
                     icon.width: 18;
                     icon.height: 18;
                     icon.color: "white";
@@ -265,7 +265,7 @@ ApplicationWindow {
 
             text: ""
 
-            icon.source: "lucide_assets/icons/arrow-left.svg"
+            icon.source: "qrc:/lucide_assets/icons/arrow-left.svg"
             icon.width: 20
             icon.height: 20
             icon.color: "white"
