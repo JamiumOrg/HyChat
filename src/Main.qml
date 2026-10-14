@@ -43,11 +43,11 @@ ApplicationWindow {
     hovered.background.border.color: "#414a5c"
     focused.background.border.color: "#5865f2"
 }
-  fonts {
-    system.family: "Inter"
-    button.family: "Inter"
-    label.family: "Inter"
-    textField.family: "Inter"
+   fonts {
+     system.family: "Inter"
+     button.family: "Inter"
+     label.family: "Inter"
+     textField.family: "Inter"
 }
     }
 
