@@ -1,20 +1,29 @@
 { pkgs, ... }:
 
 let
-  qtEnv = with pkgs.qt6; env "qt-hychat-${qtbase.version}" [
-    qtdeclarative
-    qtquick3d
-    qttools
-    qtsvg
+  qt = pkgs.qt6;
+
+  qtEnv = qt.env "qt-hychat-${qt.qtbase.version}" [
+    qt.qtdeclarative
+    qt.qtquick3d
+    qt.qttools
+    qt.qtsvg
   ];
 in
 {
-  languages.rust.enable = true;
+  languages.rust = {
+    enable = true;
+    channel = "nixpkgs";
+  };
 
   packages = [
-    pkgs.rustup
+    # Qt 6
     qtEnv
+
+    # Graphics
     pkgs.libglvnd
+
+    # Build tools
     pkgs.cmake
     pkgs.ninja
     pkgs.pkg-config
@@ -24,12 +33,11 @@ in
   ];
 
   env = {
-    LIBCLANG_PATH = "${pkgs.llvmPackages.libclang.lib}/lib";
     QT_VERSION_MAJOR = "6";
   };
 
   enterShell = ''
-    export TMPDIR="$DEVENV_ROOT/.tmp"
+    export TMPDIR="$PWD/.tmp"
     export TMP="$TMPDIR"
     export TEMP="$TMPDIR"
     export TEMPDIR="$TMPDIR"

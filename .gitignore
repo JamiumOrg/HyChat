@@ -2,3 +2,7 @@
 
 # Temporary files
 /.tmp/
+
+# devenv / direnv
+/.devenv/
+/.direnv/
