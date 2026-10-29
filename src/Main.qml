@@ -13,8 +13,8 @@ ApplicationWindow {
     StyleKit.style: Style {
         button {
             background {
-                implicitWidth: 180;
-                implicitHeight: 46;
+                width: 180;
+                height: 46;
                 radius: 12;
                 color: "#5865f2";
             }
@@ -26,8 +26,8 @@ ApplicationWindow {
     }
      textField {
     background {
-        implicitWidth: 360
-        implicitHeight: 48
+        width: 360
+        height: 48
         radius: 12
         
 

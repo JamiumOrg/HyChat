@@ -6,3 +6,25 @@
 # devenv / direnv
 /.devenv/
 /.direnv/
+
+# Rust build artifacts
+/target/
+
+# Nix build result symlinks
+/result
+/result-*
+
+# devenv and direnv generated files
+/.devenv/
+/.direnv/
+
+# Local secrets and environment overrides
+.env
+.env.local
+.env.*.local
+
+# Editor and OS temporary files
+*.swp
+*.swo
+*~
+.DS_Store
