@@ -2,7 +2,7 @@
 
 **A free, open-source chat application by Jamium.**
 
-HyChat aims to provide a modern, privacy-focused desktop chat experience, without advertisements or telemetry.
+HyChat aims to provide a modern, privacy-focused desktop chat experience, without advertisements or telemetry. HyChat stands for 'Hybrid Chat' as it will get features including Video Conference Mode Feature called 'HyChat Meet' and more like IDE Collab, Git Collab, and Design Figma-style collab, fully Free and Open-Source.
 
 ## Project status
 
