@@ -32,7 +32,7 @@ The recommended development setup uses:
 - direnv (optional, recommended)
 - Git
 
-Qt Bridge for Rust currently requires Rust 1.88 or newer, Qt 6.10 or newer, a C++ toolchain, and `qmake`.
+Qt Bridge for Rust currently requires Rust 1.88 or newer, Qt 6.12 or newer, a C++ toolchain, and `qmake`.
 
 ### Clone the repository
 
