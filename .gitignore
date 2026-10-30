@@ -28,3 +28,6 @@
 *.swo
 *~
 .DS_Store
+
+# GitLab CI Cargo cache
+/.cargo-home/

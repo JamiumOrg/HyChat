@@ -1,0 +1,47 @@
+workflow:
+  rules:
+    # Run merge request pipelines.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+    # Avoid duplicate branch pipelines when a merge request is open.
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+
+    # Run branch pipelines.
+    - if: '$CI_COMMIT_BRANCH'
+
+    # Run tag pipelines.
+    - if: '$CI_COMMIT_TAG'
+
+stages:
+  - verify
+
+default:
+  image:
+    name: ghcr.io/cachix/devenv/devenv:latest
+    entrypoint: [""]
+  interruptible: true
+
+variables:
+  CARGO_HOME: "$CI_PROJECT_DIR/.cargo-home"
+  CARGO_TERM_COLOR: always
+
+verify:
+  stage: verify
+
+  cache:
+    key:
+      files:
+        - Cargo.lock
+        - devenv.lock
+    paths:
+      - .cargo-home/registry/
+      - .cargo-home/git/
+    policy: pull-push
+
+  script:
+    - devenv shell cargo fmt --all -- --check
+    - devenv shell cargo check --locked
+    - devenv shell cargo clippy --locked --all-targets -- -D warnings
+    - devenv shell cargo test --locked --all-targets
+    - devenv shell cargo build --locked
