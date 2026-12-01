@@ -1,0 +1,746 @@
+// JamToolkit.slint
+// Jamium's customizable Slint control primitives.
+// Minimum Slint version: 1.19.0 (backdrop-blur was added in 1.19).
+//
+// The toolkit is deliberately built from small controls and design tokens.
+// Every control exposes its important colors, dimensions, typography, and
+// interaction callbacks so the consuming application can define its own look.
+//
+// Import the pieces you need:
+// import {
+//     JamTheme, JamButton, JamGlassButton, JamTextField, JamGlassTextField, JamCheckBox,
+//     JamRadioButton, JamSwitch, JamSlider, JamBadge, JamSurface, JamGlassSurface,
+//     JamDivider, JamOrientation
+// } from "JamToolkit.slint";
+//
+// Example:
+// JamButton {
+//     text: "Continue";
+//     fill: #7aa2f7;
+//     hover-fill: #8ab0ff;
+//     pressed-fill: #668fe8;
+//     label-color: #101827;
+//     corner-radius: 12px;
+//     clicked => { /* call into the application */ }
+// }
+//
+// Liquid-glass example:
+// JamGlassSurface {
+//     blur-radius: 22px;
+//     glass-tint: #dceaff20;
+//     glass-outline: #ffffff48;
+//     JamGlassButton { text: "Frosted"; }
+// }
+
+// -----------------------------------------------------------------------------
+// Shared design tokens
+// -----------------------------------------------------------------------------
+
+export global JamTheme {
+    // Neutral surfaces
+    in-out property <color> canvas: #111823;
+    in-out property <color> surface: #182332;
+    in-out property <color> surface-raised: #202f43;
+    in-out property <color> surface-hover: #293b52;
+    in-out property <color> outline: #30445d;
+
+    // Content
+    in-out property <color> foreground: #e6f0ff;
+    in-out property <color> muted: #a1b2c8;
+    in-out property <color> placeholder: #71859e;
+
+    // Accent palette
+    in-out property <color> accent: #7aa2f7;
+    in-out property <color> accent-hover: #8ab0ff;
+    in-out property <color> accent-pressed: #668fe8;
+    in-out property <color> accent-soft: #213b59;
+    in-out property <color> accent-foreground: #101827;
+
+    // Semantic colors
+    in-out property <color> danger: #f7768e;
+    in-out property <color> danger-hover: #ff8da2;
+    in-out property <color> danger-pressed: #df687f;
+    in-out property <color> success: #9ece6a;
+    in-out property <color> warning: #e0af68;
+    in-out property <color> info: #7dcfff;
+
+    // Disabled and focus states
+    in-out property <color> disabled-surface: #263346;
+    in-out property <color> disabled-foreground: #718197;
+    in-out property <color> focus-ring: #7aa2f780;
+
+    // Glass tokens. Alpha is part of the color, so the backdrop remains visible.
+    // Blur is only rendered by supported backends (Skia and FemtoVG in 1.19).
+    // It is relatively costly: keep large, frequently-redrawn blur regions sparse.
+    in-out property <color> glass-tint: #dceaff20;
+    in-out property <color> glass-outline: #ffffff48;
+    in-out property <length> glass-blur: 18px;
+
+    in-out property <string> font-family: "Inter";
+}
+
+export enum JamButtonVariant { primary, secondary, outline, ghost, danger }
+export enum JamBadgeVariant { neutral, accent, info, success, warning, danger }
+export enum JamOrientation { horizontal, vertical }
+
+// -----------------------------------------------------------------------------
+// Button
+// -----------------------------------------------------------------------------
+
+export component JamButton inherits Rectangle {
+    in property <string> text: "Button";
+    in property <string> leading-icon: "";
+    in property <string> trailing-icon: "";
+    in property <JamButtonVariant> variant: JamButtonVariant.primary;
+    in property <bool> is-enabled: true;
+
+    in property <length> control-width: 148px;
+    in property <length> control-height: 42px;
+    in property <length> corner-radius: 11px;
+    in property <length> content-spacing: 8px;
+    in property <length> horizontal-padding: 14px;
+    in property <length> vertical-padding: 8px;
+    in property <length> outline-width: 1px;
+
+    // Override these per instance for a completely custom button style.
+    in property <color> fill:
+        root.variant == JamButtonVariant.primary ? JamTheme.accent
+        : root.variant == JamButtonVariant.danger ? JamTheme.danger
+        : root.variant == JamButtonVariant.outline ? #00000000
+        : root.variant == JamButtonVariant.ghost ? #00000000
+        : JamTheme.surface;
+    in property <color> hover-fill:
+        root.variant == JamButtonVariant.primary ? JamTheme.accent-hover
+        : root.variant == JamButtonVariant.danger ? JamTheme.danger-hover
+        : root.variant == JamButtonVariant.ghost ? JamTheme.surface-hover
+        : JamTheme.surface-hover;
+    in property <color> pressed-fill:
+        root.variant == JamButtonVariant.primary ? JamTheme.accent-pressed
+        : root.variant == JamButtonVariant.danger ? JamTheme.danger-pressed
+        : JamTheme.surface-raised;
+    in property <color> disabled-fill: JamTheme.disabled-surface;
+
+    in property <color> label-color:
+        root.variant == JamButtonVariant.primary ? JamTheme.accent-foreground
+        : root.variant == JamButtonVariant.danger ? #26131a
+        : JamTheme.foreground;
+    in property <color> disabled-label-color: JamTheme.disabled-foreground;
+    in property <color> outline-color:
+        root.variant == JamButtonVariant.primary ? JamTheme.accent
+        : root.variant == JamButtonVariant.danger ? JamTheme.danger
+        : root.variant == JamButtonVariant.outline ? JamTheme.outline
+        : #00000000;
+    in property <color> hover-outline-color: root.outline-color;
+
+    in property <string> font-family: JamTheme.font-family;
+    in property <length> font-size: 14px;
+    in property <int> font-weight: 600;
+
+    callback clicked();
+
+    width: root.control-width;
+    height: root.control-height;
+    border-radius: root.corner-radius;
+    border-width: root.outline-width;
+    border-color: touch.has-hover ? root.hover-outline-color : root.outline-color;
+    background: !root.is-enabled ? root.disabled-fill
+        : touch.pressed ? root.pressed-fill
+        : touch.has-hover ? root.hover-fill
+        : root.fill;
+
+    animate background { duration: 130ms; }
+    animate border-color { duration: 130ms; }
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.is-enabled;
+    accessible-action-default => {
+        if (root.is-enabled) {
+            root.clicked();
+        }
+    }
+
+    HorizontalLayout {
+        alignment: center;
+        spacing: root.content-spacing;
+        padding-left: root.horizontal-padding;
+        padding-right: root.horizontal-padding;
+        padding-top: root.vertical-padding;
+        padding-bottom: root.vertical-padding;
+
+        Text {
+            text: root.leading-icon;
+            visible: root.leading-icon != "";
+            color: root.is-enabled ? root.label-color : root.disabled-label-color;
+            font-family: root.font-family;
+            font-size: root.font-size;
+            font-weight: root.font-weight;
+        }
+
+        Text {
+            text: root.text;
+            visible: root.text != "";
+            color: root.is-enabled ? root.label-color : root.disabled-label-color;
+            font-family: root.font-family;
+            font-size: root.font-size;
+            font-weight: root.font-weight;
+        }
+
+        Text {
+            text: root.trailing-icon;
+            visible: root.trailing-icon != "";
+            color: root.is-enabled ? root.label-color : root.disabled-label-color;
+            font-family: root.font-family;
+            font-size: root.font-size;
+            font-weight: root.font-weight;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.is-enabled;
+        clicked => { root.clicked(); }
+    }
+}
+
+// A glass-styled button is only a preset. All base JamButton properties remain
+// available to override on an instance.
+export component JamGlassButton inherits JamButton {
+    fill: JamTheme.glass-tint;
+    hover-fill: #ffffff30;
+    pressed-fill: #ffffff40;
+    label-color: JamTheme.foreground;
+    outline-color: JamTheme.glass-outline;
+    hover-outline-color: #ffffff80;
+    outline-width: 1px;
+    backdrop-blur: JamTheme.glass-blur;
+}
+
+// -----------------------------------------------------------------------------
+// Single-line text field
+// -----------------------------------------------------------------------------
+
+export component JamTextField inherits Rectangle {
+    in-out property <string> text: "";
+    in property <string> placeholder: "Type here...";
+    in property <bool> password-mode: false;
+    in property <bool> is-enabled: true;
+    in property <string> accessible-name: "Text field";
+
+    in property <length> control-width: 280px;
+    in property <length> control-height: 44px;
+    in property <length> corner-radius: 10px;
+    in property <length> horizontal-padding: 12px;
+    in property <length> outline-width: 1px;
+
+    in property <color> fill: JamTheme.surface;
+    in property <color> focus-fill: JamTheme.surface-raised;
+    in property <color> outline-color: JamTheme.outline;
+    in property <color> focus-outline-color: JamTheme.accent;
+    in property <color> text-color: JamTheme.foreground;
+    in property <color> placeholder-color: JamTheme.placeholder;
+    in property <color> selection-fill: JamTheme.accent;
+    in property <color> selection-text-color: JamTheme.accent-foreground;
+    in property <color> disabled-fill: JamTheme.disabled-surface;
+    in property <color> disabled-text-color: JamTheme.disabled-foreground;
+
+    in property <string> font-family: JamTheme.font-family;
+    in property <length> font-size: 14px;
+
+    callback accepted(string);
+    callback edited(string);
+
+    width: root.control-width;
+    height: root.control-height;
+    clip: true;
+    border-radius: root.corner-radius;
+    border-width: root.outline-width;
+    border-color: editor.has-focus ? root.focus-outline-color : root.outline-color;
+    background: !root.is-enabled ? root.disabled-fill
+        : editor.has-focus ? root.focus-fill
+        : root.fill;
+
+    animate background { duration: 130ms; }
+    animate border-color { duration: 130ms; }
+
+    Text {
+        x: root.horizontal-padding;
+        y: 0px;
+        width: parent.width - root.horizontal-padding * 2;
+        height: parent.height;
+        text: root.placeholder;
+        visible: root.text == "" && !editor.has-focus;
+        color: root.placeholder-color;
+        font-family: root.font-family;
+        font-size: root.font-size;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    editor := TextInput {
+        x: root.horizontal-padding;
+        y: 0px;
+        width: parent.width - root.horizontal-padding * 2;
+        height: parent.height;
+        text <=> root.text;
+        enabled: root.is-enabled;
+        input-type: root.password-mode ? InputType.password : InputType.text;
+        single-line: true;
+        clip: true;
+        color: root.is-enabled ? root.text-color : root.disabled-text-color;
+        selection-background-color: root.selection-fill;
+        selection-foreground-color: root.selection-text-color;
+        font-family: root.font-family;
+        font-size: root.font-size;
+        vertical-alignment: center;
+        accessible-label: root.accessible-name;
+        accessible-placeholder-text: root.placeholder;
+
+        accepted => { root.accepted(root.text); }
+        edited => { root.edited(root.text); }
+    }
+}
+
+export component JamGlassTextField inherits JamTextField {
+    fill: JamTheme.glass-tint;
+    focus-fill: #dceaff30;
+    outline-color: JamTheme.glass-outline;
+    focus-outline-color: #ffffffa0;
+    backdrop-blur: JamTheme.glass-blur;
+}
+
+// -----------------------------------------------------------------------------
+// Check box
+// -----------------------------------------------------------------------------
+
+export component JamCheckBox inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <string> text: "";
+    in property <bool> is-enabled: true;
+
+    in property <length> control-width: 160px;
+    in property <length> control-height: 26px;
+    in property <length> box-size: 18px;
+    in property <length> corner-radius: 5px;
+    in property <length> label-spacing: 9px;
+    in property <length> font-size: 13px;
+    in property <string> font-family: JamTheme.font-family;
+
+    in property <color> checked-fill: JamTheme.accent;
+    in property <color> unchecked-fill: JamTheme.surface;
+    in property <color> outline-color: JamTheme.outline;
+    in property <color> checkmark-color: JamTheme.accent-foreground;
+    in property <color> label-color: JamTheme.foreground;
+    in property <color> disabled-color: JamTheme.disabled-foreground;
+
+    callback toggled(bool);
+
+    width: root.control-width;
+    height: root.control-height;
+    accessible-role: checkbox;
+    accessible-label: root.text;
+    accessible-checked: root.checked;
+    accessible-enabled: root.is-enabled;
+    accessible-action-default => {
+        if (root.is-enabled) {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+
+    Rectangle {
+        x: 0px;
+        y: (root.height - root.box-size) / 2;
+        width: root.box-size;
+        height: root.box-size;
+        border-radius: root.corner-radius;
+        border-width: 1px;
+        border-color: root.checked ? root.checked-fill : root.outline-color;
+        background: root.checked ? root.checked-fill : root.unchecked-fill;
+        animate background { duration: 110ms; }
+
+        Text {
+            width: parent.width;
+            height: parent.height;
+            text: "✓";
+            visible: root.checked;
+            color: root.checkmark-color;
+            font-family: root.font-family;
+            font-size: root.box-size * 0.72;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    Text {
+        x: root.box-size + root.label-spacing;
+        y: 0px;
+        width: root.width - root.box-size - root.label-spacing;
+        height: root.height;
+        text: root.text;
+        color: root.is-enabled ? root.label-color : root.disabled-color;
+        font-family: root.font-family;
+        font-size: root.font-size;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    TouchArea {
+        enabled: root.is-enabled;
+        width: root.width;
+        height: root.height;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Radio button
+// -----------------------------------------------------------------------------
+
+export component JamRadioButton inherits Rectangle {
+    in-out property <bool> selected: false;
+    in property <string> text: "";
+    in property <bool> is-enabled: true;
+
+    in property <length> control-width: 160px;
+    in property <length> control-height: 26px;
+    in property <length> indicator-size: 18px;
+    in property <length> label-spacing: 9px;
+    in property <length> font-size: 13px;
+    in property <string> font-family: JamTheme.font-family;
+
+    in property <color> selected-fill: JamTheme.accent;
+    in property <color> unselected-fill: JamTheme.surface;
+    in property <color> outline-color: JamTheme.outline;
+    in property <color> dot-color: JamTheme.accent-foreground;
+    in property <color> label-color: JamTheme.foreground;
+    in property <color> disabled-color: JamTheme.disabled-foreground;
+
+    callback activated();
+
+    width: root.control-width;
+    height: root.control-height;
+    accessible-role: radio-button;
+    accessible-label: root.text;
+    accessible-checked: root.selected;
+    accessible-enabled: root.is-enabled;
+    accessible-action-default => {
+        if (root.is-enabled) {
+            root.selected = true;
+            root.activated();
+        }
+    }
+
+    Rectangle {
+        x: 0px;
+        y: (root.height - root.indicator-size) / 2;
+        width: root.indicator-size;
+        height: root.indicator-size;
+        border-radius: root.indicator-size / 2;
+        border-width: 1px;
+        border-color: root.selected ? root.selected-fill : root.outline-color;
+        background: root.selected ? root.selected-fill : root.unselected-fill;
+
+        Rectangle {
+            x: parent.width * 0.29;
+            y: parent.height * 0.29;
+            width: parent.width * 0.42;
+            height: parent.height * 0.42;
+            border-radius: self.width / 2;
+            background: root.dot-color;
+            visible: root.selected;
+        }
+    }
+
+    Text {
+        x: root.indicator-size + root.label-spacing;
+        y: 0px;
+        width: root.width - root.indicator-size - root.label-spacing;
+        height: root.height;
+        text: root.text;
+        color: root.is-enabled ? root.label-color : root.disabled-color;
+        font-family: root.font-family;
+        font-size: root.font-size;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    TouchArea {
+        enabled: root.is-enabled;
+        width: root.width;
+        height: root.height;
+        clicked => {
+            root.selected = true;
+            root.activated();
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Switch
+// -----------------------------------------------------------------------------
+
+export component JamSwitch inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <bool> is-enabled: true;
+    in property <string> accessible-name: "Switch";
+
+    in property <length> control-width: 44px;
+    in property <length> control-height: 24px;
+    in property <length> inset: 3px;
+
+    in property <color> on-fill: JamTheme.accent;
+    in property <color> off-fill: JamTheme.surface-raised;
+    in property <color> disabled-fill: JamTheme.disabled-surface;
+    in property <color> knob-fill: #ffffff;
+    in property <color> disabled-knob-fill: JamTheme.disabled-foreground;
+
+    callback toggled(bool);
+
+    width: root.control-width;
+    height: root.control-height;
+    border-radius: root.control-height / 2;
+    background: !root.is-enabled ? root.disabled-fill
+        : root.checked ? root.on-fill
+        : root.off-fill;
+    animate background { duration: 140ms; }
+
+    accessible-role: switch;
+    accessible-label: root.accessible-name;
+    accessible-checked: root.checked;
+    accessible-enabled: root.is-enabled;
+    accessible-action-default => {
+        if (root.is-enabled) {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+
+    knob := Rectangle {
+        x: root.checked ? root.width - self.width - root.inset : root.inset;
+        y: root.inset;
+        width: root.control-height - root.inset * 2;
+        height: root.control-height - root.inset * 2;
+        border-radius: self.width / 2;
+        background: root.is-enabled ? root.knob-fill : root.disabled-knob-fill;
+        animate x { duration: 140ms; }
+    }
+
+    TouchArea {
+        enabled: root.is-enabled;
+        width: root.width;
+        height: root.height;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Slider
+// -----------------------------------------------------------------------------
+
+export component JamSlider inherits Rectangle {
+    in-out property <float> value: 50;
+    in-out property <float> minimum: 0;
+    in-out property <float> maximum: 100;
+    in property <bool> is-enabled: true;
+
+    in property <length> control-width: 240px;
+    in property <length> control-height: 28px;
+    in property <length> track-height: 4px;
+    in property <length> knob-size: 18px;
+
+    in property <color> track-fill: JamTheme.surface-raised;
+    in property <color> active-fill: JamTheme.accent;
+    in property <color> knob-fill: JamTheme.foreground;
+    in property <color> disabled-fill: JamTheme.disabled-foreground;
+
+    property <float> normalized-value:
+        root.maximum > root.minimum
+            ? (max(root.minimum, min(root.maximum, root.value)) - root.minimum)
+                / (root.maximum - root.minimum)
+            : 0.0;
+
+    callback value-changed(float);
+
+    width: root.control-width;
+    height: root.control-height;
+    accessible-role: slider;
+    accessible-enabled: root.is-enabled;
+
+    function set_from_position(pointer_x: length) {
+        if (root.is-enabled && root.maximum > root.minimum && root.width > root.knob-size) {
+            let usable_width = root.width - root.knob-size;
+            let relative_x = pointer_x - root.knob-size / 2;
+            let fraction = max(0.0, min(1.0, relative_x / usable_width));
+            root.value = root.minimum + fraction * (root.maximum - root.minimum);
+            root.value-changed(root.value);
+        }
+    }
+
+    Rectangle {
+        x: root.knob-size / 2;
+        y: (root.height - root.track-height) / 2;
+        width: root.width - root.knob-size;
+        height: root.track-height;
+        border-radius: root.track-height / 2;
+        background: root.is-enabled ? root.track-fill : root.disabled-fill;
+
+        Rectangle {
+            width: parent.width * root.normalized-value;
+            height: parent.height;
+            border-radius: parent.border-radius;
+            background: root.is-enabled ? root.active-fill : root.disabled-fill;
+        }
+    }
+
+    knob := Rectangle {
+        x: root.knob-size / 2
+            + (root.width - root.knob-size) * root.normalized-value;
+        y: (root.height - root.knob-size) / 2;
+        width: root.knob-size;
+        height: root.knob-size;
+        border-radius: self.width / 2;
+        background: root.is-enabled ? root.knob-fill : root.disabled-fill;
+        border-width: 1px;
+        border-color: root.is-enabled ? JamTheme.outline : root.disabled-fill;
+        drop-shadow-blur: 4px;
+        drop-shadow-color: #00000030;
+        drop-shadow-offset-y: 1px;
+    }
+
+    touch := TouchArea {
+        enabled: root.is-enabled && root.maximum > root.minimum;
+        width: root.width;
+        height: root.height;
+        mouse-cursor: root.is-enabled ? ew-resize : default;
+
+        pointer-event(event) => {
+            if (event.button == PointerEventButton.left
+                    && event.kind == PointerEventKind.down) {
+                root.set_from_position(self.mouse-x);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.set_from_position(self.mouse-x);
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Badge / status label
+// -----------------------------------------------------------------------------
+
+export component JamBadge inherits Rectangle {
+    in property <string> text: "Badge";
+    in property <JamBadgeVariant> variant: JamBadgeVariant.neutral;
+    in property <length> control-height: 24px;
+    in property <length> horizontal-padding: 9px;
+    in property <length> corner-radius: 7px;
+    in property <length> font-size: 11px;
+    in property <string> font-family: JamTheme.font-family;
+
+    in property <color> fill:
+        root.variant == JamBadgeVariant.accent ? JamTheme.accent-soft
+        : root.variant == JamBadgeVariant.info ? #19394c
+        : root.variant == JamBadgeVariant.success ? #263d2d
+        : root.variant == JamBadgeVariant.warning ? #493a28
+        : root.variant == JamBadgeVariant.danger ? #4a2933
+        : JamTheme.surface-raised;
+    in property <color> label-color:
+        root.variant == JamBadgeVariant.accent ? JamTheme.accent-hover
+        : root.variant == JamBadgeVariant.info ? JamTheme.info
+        : root.variant == JamBadgeVariant.success ? JamTheme.success
+        : root.variant == JamBadgeVariant.warning ? JamTheme.warning
+        : root.variant == JamBadgeVariant.danger ? JamTheme.danger
+        : JamTheme.muted;
+    in property <color> outline-color: #00000000;
+
+    width: label.preferred-width + root.horizontal-padding * 2;
+    height: root.control-height;
+    border-radius: root.corner-radius;
+    background: root.fill;
+    border-width: 1px;
+    border-color: root.outline-color;
+
+    label := Text {
+        x: root.horizontal-padding;
+        y: 0px;
+        height: parent.height;
+        text: root.text;
+        color: root.label-color;
+        font-family: root.font-family;
+        font-size: root.font-size;
+        font-weight: 600;
+        vertical-alignment: center;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Generic surface/container
+// -----------------------------------------------------------------------------
+
+export component JamSurface inherits Rectangle {
+    in property <color> fill: JamTheme.surface;
+    in property <color> outline-color: JamTheme.outline;
+    in property <length> outline-width: 1px;
+    in property <length> corner-radius: 14px;
+
+    width: 320px;
+    height: 180px;
+    background: root.fill;
+    border-radius: root.corner-radius;
+    border-width: root.outline-width;
+    border-color: root.outline-color;
+
+    @children
+}
+
+// -----------------------------------------------------------------------------
+// Translucent glass surface
+//
+// The blur is supported by Slint 1.19 renderers Skia and FemtoVG. Other
+// renderers still draw the tinted rectangle, but without the backdrop blur.
+// Backdrop blur re-processes the pixels underneath during redraw, so use it
+// selectively for floating surfaces rather than layering it on every control.
+// -----------------------------------------------------------------------------
+
+export component JamGlassSurface inherits Rectangle {
+    in property <color> glass-tint: JamTheme.glass-tint;
+    in property <color> glass-outline: JamTheme.glass-outline;
+    in property <length> blur-radius: JamTheme.glass-blur;
+    in property <length> corner-radius: 20px;
+    in property <length> outline-width: 1px;
+
+    width: 320px;
+    height: 180px;
+    background: root.glass-tint;
+    backdrop-blur: root.blur-radius;
+    border-radius: root.corner-radius;
+    border-width: root.outline-width;
+    border-color: root.glass-outline;
+
+    @children
+}
+
+// -----------------------------------------------------------------------------
+// Divider
+// -----------------------------------------------------------------------------
+
+export component JamDivider inherits Rectangle {
+    in property <JamOrientation> orientation: JamOrientation.horizontal;
+    in property <length> divider-length: 280px;
+    in property <length> thickness: 1px;
+    in property <color> divider-color: JamTheme.outline;
+
+    width: root.orientation == JamOrientation.horizontal ? root.divider-length : root.thickness;
+    height: root.orientation == JamOrientation.horizontal ? root.thickness : root.divider-length;
+    background: root.divider-color;
+}

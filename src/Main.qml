@@ -10,6 +10,13 @@ ApplicationWindow {
     height: 720;
     title: qsTr("HyChat");
 
+  Component.onCompleted: {
+        // Sets the runtime window context icon dynamically if the platform engine supports it
+        if (root.hasOwnProperty("icon")) {
+            root.icon.source = "qrc:/desktop_assets/hychat-1.png";
+        }
+    } 
+
     StyleKit.style: Style {
         button {
             background {
@@ -29,6 +36,7 @@ ApplicationWindow {
         width: 360
         height: 48
         radius: 12
+
         
 
         border {
