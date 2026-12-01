@@ -2,7 +2,7 @@
 
 **A free, open-source chat application by Jamium.**
 
-HyChat aims to provide a modern, privacy-focused desktop chat experience, without advertisements or telemetry.
+HyChat aims to provide a modern, privacy-focused desktop chat experience, without advertisements or telemetry. HyChat stands for 'Hybrid Chat' as it will get features including Video Conference Mode Feature called 'HyChat Meet' and more like IDE Collab, Git Collab, and Design Figma-style collab, fully Free and Open-Source.
 
 ## Project status
 
@@ -32,7 +32,7 @@ The recommended development setup uses:
 - direnv (optional, recommended)
 - Git
 
-Qt Bridge for Rust currently requires Rust 1.88 or newer, Qt 6.10 or newer, a C++ toolchain, and `qmake`.
+Qt Bridge for Rust currently requires Rust 1.88 or newer, Qt 6.12 or newer, a C++ toolchain, and `qmake`.
 
 ### Clone the repository
 
