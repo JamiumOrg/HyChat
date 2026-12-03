@@ -5,7 +5,6 @@
 
   **Connect. Collaborate. Create.**
 </div>
-# HyChat
 
 **A free, open-source chat application by Jamium.**
 
