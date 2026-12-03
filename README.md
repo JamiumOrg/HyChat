@@ -1,3 +1,10 @@
+<div align="center">
+  <img src="src/desktop_assets/hychat-1.png" width="160" alt="HyChat logo">
+
+  # HyChat
+
+  **Connect. Collaborate. Create.**
+</div>
 # HyChat
 
 **A free, open-source chat application by Jamium.**
